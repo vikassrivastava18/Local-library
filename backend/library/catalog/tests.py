@@ -8,6 +8,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from .models import Author, Book, BookInstance, Genre
+from .serializers import BorrowBookInstanceSerializer
 
 
 class BorrowBookViewTest(TestCase):
@@ -75,3 +76,29 @@ class BorrowBookViewTest(TestCase):
             (self.book_instance.due_back - date(2025, 1, 1)).days,
             settings.BORROW_DAYS_COUNT,
         )
+
+    def test_racing_borrow_does_not_overwrite_the_winning_borrower(self):
+        winning_borrower = get_user_model().objects.create_user(
+            username="winning-borrower",
+        )
+        original_validate = BorrowBookInstanceSerializer.validate
+
+        def validate_after_competing_borrow(serializer, attrs):
+            validated_attrs = original_validate(serializer, attrs)
+            BookInstance.objects.filter(
+                pk=self.book_instance.pk,
+                status="a",
+            ).update(status="o", borrower=winning_borrower)
+            return validated_attrs
+
+        with patch.object(
+            BorrowBookInstanceSerializer,
+            "validate",
+            validate_after_competing_borrow,
+        ):
+            response = self.client.put(self.borrow_url, {})
+
+        self.assertEqual(response.status_code, 400)
+        self.book_instance.refresh_from_db()
+        self.assertEqual(self.book_instance.status, "o")
+        self.assertEqual(self.book_instance.borrower, winning_borrower)

@@ -67,12 +67,20 @@ class BorrowBookInstanceSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         with transaction.atomic():
             user = self.context['request'].user # The current user
-            instance.status = 'o'  # Assuming 'o' is the code for "on loan"
             borrow_till = settings.BORROW_DAYS_COUNT
             due_date = timezone.now().date() + timedelta(days=borrow_till)
+            updated = BookInstance.objects.filter(
+                pk=instance.pk,
+                status='a',
+            ).update(status='o', due_back=due_date, borrower=user)
+            if not updated:
+                raise ValidationError(
+                    {"error": "Sorry, the book is not available for loan right now."}
+                )
+
+            instance.status = 'o'
             instance.due_back = due_date
-            instance.borrower = user    # Assign current user as borrower
-            instance.save()
+            instance.borrower = user
 
             # Save history of book instance
             BookInstanceHistory.objects.create(book_instance=instance.id, status='o',
@@ -90,4 +98,3 @@ class BookWithInstancesSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
         fields = '__all__'
-
