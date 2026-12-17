@@ -1,62 +1,43 @@
 import axios from "axios";
 import { backendUrl } from '@/config';
+import { defineStore } from "pinia";
+import { computed, ref } from "vue";
 
-export default {
-    namespaced: true,
+export const useBooksStore = defineStore("books", () => {
+    const booksByGenre = ref({});
+    const activeGenre = ref(null);
+    const loading = ref(false);
+    const error = ref(null);
 
-    state: () => ({
-        booksByGenre: {},     // { fiction: [...], history: [...] }
-        activeGenre: null,
-        loading: false,
-        error: null,
-    }),
+    const books = computed(() => booksByGenre.value[activeGenre.value] || []);
+    const isLoading = computed(() => loading.value);
 
-    getters: {
-        books(state) {
-            return state.booksByGenre[state.activeGenre] || [];
-        },
-        activeGenre(state) {
-            return state.activeGenre;
-        },
-        isLoading(state) {
-            return state.loading;
+    async function fetchBooksByGenre(genre) {
+        if (activeGenre.value === genre && booksByGenre.value[genre]) {
+            return;
         }
-    },
+        loading.value = true;
+        activeGenre.value = genre;
 
-    mutations: {
-        SET_ACTIVE_GENRE(state, genre) {
-            state.activeGenre = genre;
-        },
-        SET_BOOKS(state, { genre, books }) {
-            state.booksByGenre[genre] = books;
-        },
-        SET_LOADING(state, value) {
-            state.loading = value;
-        },
-        SET_ERROR(state, error) {
-            state.error = error;
-        }
-    },
-
-    actions: {
-        async fetchBooksByGenre({ state, commit }, genre) {
-            // ✅ If already loaded, just switch active genre
-            if (state.activeGenre === genre && state.booksByGenre[genre]) {
-                return;
-            }
-            commit("SET_LOADING", true);
-            commit("SET_ACTIVE_GENRE", genre);
-
-            try {
-                const token = localStorage.getItem('auth_token');
-                const headers = token ? { Authorization: `token ${token}` } : {};
-                const response = await axios.get(`${backendUrl}catalog/books-list/${genre}/`, { headers });
-                commit("SET_BOOKS", { genre, books: response.data });
-            } catch (error) {
-                commit("SET_ERROR", error);
-            } finally {
-                commit("SET_LOADING", false);
-            }
+        try {
+            const token = localStorage.getItem('auth_token');
+            const headers = token ? { Authorization: `token ${token}` } : {};
+            const response = await axios.get(`${backendUrl}catalog/books-list/${genre}/`, { headers });
+            booksByGenre.value[genre] = response.data;
+        } catch (fetchError) {
+            error.value = fetchError;
+        } finally {
+            loading.value = false;
         }
     }
-}
+
+    return {
+        booksByGenre,
+        activeGenre,
+        loading,
+        error,
+        books,
+        isLoading,
+        fetchBooksByGenre,
+    };
+});

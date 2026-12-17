@@ -1,9 +1,5 @@
-import { createStore } from "vuex";
-import books from "./modules/books";
+import { createPinia } from "pinia";
 
-const store = createStore({
-  modules: {
-    books
-  }
-});
-export default  store
+const pinia = createPinia();
+
+export default pinia;

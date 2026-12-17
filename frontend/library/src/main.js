@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import axios from 'axios'
-import store from './store';
+import pinia from './store';
 // Import Bootstrap CSS
 import "bootstrap/dist/css/bootstrap.min.css";
 // Import Bootstrap JS (for modal, dropdown, tooltip, etc.)
@@ -11,7 +11,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
 let app = createApp(App)
   .use(router)
-  .use(store)
+  .use(pinia)
 
 app.config.globalProperties.$axios = axios
 app.mount('#app')

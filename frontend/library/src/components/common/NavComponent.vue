@@ -50,7 +50,7 @@
           </li>
           <li class="nav-item ms-2 me-0">
             <a class="nav-link" href="#" @click.prevent="handleLogout">
-              <button class="btn btn-sm btn-danger mt-2">Logout</button>
+              <button class="btn btn-danger">Logout</button>
             </a>
           </li>
         </ul>

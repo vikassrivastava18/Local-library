@@ -67,33 +67,30 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
-import { useStore } from 'vuex';
+import { onMounted, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useBooksStore } from '../../store/modules/books';
 
 import FooterComponent from '../../components/common/FooterComponent.vue';
 import NavComponent from '../../components/common/NavComponent.vue';
 import LoaderComponent from '../../components/common/LoaderComponent.vue';
 
-const store = useStore();
-
-const books = computed(() => store.getters['books/books']);
-const isLoading = computed(() => store.getters['books/isLoading']);
-const activeGenre = computed(() => store.getters['books/activeGenre']);
-const loading = computed(() => isLoading.value);
+const booksStore = useBooksStore();
+const { books, loading, activeGenre } = storeToRefs(booksStore);
 
 const genres = ref(['Fiction', 'History', 'Science', 'Biography', 'Philosophy']);
 // const error = ref('');
 
-const fetchBooksByGenre = (genre) => store.dispatch('books/fetchBooksByGenre', genre);
+const fetchBooksByGenre = (genre) => booksStore.fetchBooksByGenre(genre);
 
 const loadBooks = (genre) => {
   fetchBooksByGenre(genre);
 };
 
 onMounted(() => {
-  if (!store.state.books.activeGenre) {
-  loadBooks('Featured');
-}
+  if (!booksStore.activeGenre) {
+    loadBooks('Featured');
+  }
 })
 
 const getButtonColor = (genre) => {
