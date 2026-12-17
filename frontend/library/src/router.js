@@ -2,8 +2,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 // Import your page components
-import HomeComponent from './pages/home/HomeComponent.vue'
-import ProfileComponent from './pages/user/ProfileComponent.vue'
+import HomeComponent from './views/home/HomeComponent.vue'
+import ProfileComponent from './views/user/ProfileComponent.vue'
 
 const routes = [
     // Router for home page
@@ -12,22 +12,22 @@ const routes = [
     // Router for authntication
     
     { path: '/auth',
-        component: () => import('./pages/auth/AuthCommon.vue'),
+        component: () => import('./views/auth/AuthCommon.vue'),
         children: [
             {path: '', // default child
              name: 'AuthLogin',
-             component: () => import('./pages/auth/LoginComponent.vue')
+             component: () => import('./views/auth/LoginComponent.vue')
             }, 
             {path: 'register',
              name: 'AuthRegister',
-             component: () => import('./pages/auth/RegisterComponent.vue')
+             component: () => import('./views/auth/RegisterComponent.vue')
             }
         ]
     },
     // Router for books
     {path: '/books/:id',
      name: 'BookDetail',
-     component: () => import('./pages/books/BookDetailComponent.vue'),
+     component: () => import('./views/books/BookDetailComponent.vue'),
      meta: { requiresAuth: true }
     },
     // Router for User profile page
