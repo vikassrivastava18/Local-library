@@ -62,7 +62,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { backendUrl } from '@/config';
+import { apiRequest } from '@/api';
 
 const router = useRouter();
 const searchBook = ref('');
@@ -75,21 +75,16 @@ const handleLogout = async () => {
   success.value = '';
 
   try {
-    const response = await fetch(`${backendUrl}auth/logout/`, {
+    await apiRequest(`auth/logout/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'token ' + localStorage.getItem('auth_token')
       },
     });
-
-    if (response.ok) {
       localStorage.removeItem('auth_token');
       router.push({ name: 'AuthLogin' });
-    } else {
-      const data = await response.json();
-      error.value = data['non_field_errors'];
-    }
+    
   } catch (err) {
     error.value = 'Network error. Please try again.';
   }
@@ -97,31 +92,19 @@ const handleLogout = async () => {
 
 const search = async () => {
   if (searchBook.value.length >= 4) {
-    const url = `${backendUrl}catalog/search-book/${searchBook.value}`;
+    const url = `catalog/search-book/${searchBook.value}`;
 
     try {
-      const response = await fetch(url, {
+      const response = await apiRequest(url, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'token ' + localStorage.getItem('auth_token')
-        },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        bookList.value = data.books;
-      } else {
-        const data = await response.json();
-        error.value = data['non_field_errors'];
-      }
-    } catch (err) {
-      error.value = 'Network error. Please try again.';
-    }
-  } else {
-    bookList.value = [];
-  }
-};
+      console.log("Search data: ", response);
+      
+      bookList.value = response.books;
+    }catch (err) {
+        error.value = `Error occured: ${err}`;
+      } 
+}};
 
 const selectBook = (book) => {
   searchBook.value = book.title;

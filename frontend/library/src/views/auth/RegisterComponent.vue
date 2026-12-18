@@ -61,9 +61,9 @@
 </template>
 
 <script setup>
+import { apiRequest } from '@/api'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { backendUrl } from '../../config'
 
 const form = ref({
   username: '',
@@ -82,26 +82,17 @@ const register = async () => {
   success.value = ''
 
   try {
-    const url = backendUrl + 'auth/register/'
+    const url = 'auth/register/'
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+    await apiRequest(url, {
+      method: 'POST',      
       body: JSON.stringify(form.value)
     })
 
-    if (response.ok) {
       success.value = 'Registration successful, login to continue.'
 
       router.push({ name: 'AuthLogin' })
-    } else {
-      const data = await response.json()
-
-      // Django REST Framework validation errors
-      errors.value = data
-    }
+ 
   } catch (err) {
     errors.value = {
       non_field_errors: ['Network error. Please try again.']

@@ -146,11 +146,10 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import axios from 'axios';
 import FooterComponent from '../../components/common/FooterComponent.vue';
 import NavComponent from '../../components/common/NavComponent.vue';
 import LoaderComponent from '../../components/common/LoaderComponent.vue';
-import { backendUrl, apiRequest } from '@/config';
+import { apiRequest } from '@/api';
 
 
 const route = useRoute();
@@ -173,17 +172,13 @@ watch(
 const getBookDetails = async () => {
     console.log(route.params.id);
     const id = route.params.id;
-    const url = `${backendUrl}catalog/books/${id}`;
+    const url = `catalog/books/${id}`;
 
     try {
-        const response = await axios.get(url, {
-            headers: {
-                'Authorization': 'token ' + localStorage.getItem('auth_token')
-            },
+        const response = await apiRequest(url, {
         });
-
-        book.value = response.data;
-        console.log('book: ', response.data);
+        console.log("Response data: ", response)
+        book.value = response;
         booksAvailable.value = book.value.instances.filter(inst => inst.status === 'a').length;
     } catch (err) {
         error.value = `Error occured: ${err}`;

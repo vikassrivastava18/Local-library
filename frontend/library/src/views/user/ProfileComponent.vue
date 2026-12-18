@@ -46,7 +46,7 @@ import { ref, onMounted } from 'vue';
 import FooterComponent from '../../components/common/FooterComponent.vue';
 import NavComponent from '../../components/common/NavComponent.vue';
 import LoaderComponent from '../../components/common/LoaderComponent.vue';
-import { backendUrl } from '@/config';
+import { apiRequest } from '@/api.js';
 
 
 const user = ref('');
@@ -57,26 +57,17 @@ const success = ref('');
 const error = ref('');
 
 const getProfileDetails = async () => {
-    const url = `${backendUrl}catalog/user-book-list`;
+    const url = `catalog/user-book-list`;
     try {
-        const response = await fetch(url, {
+        const response = await apiRequest(url, {
             method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'token ' + localStorage.getItem('auth_token')
-            },
         });
-
-        if (response.ok) {
-            const data = await response.json();
-            books.value = data.books;
-            user.value = data.user;
-            booksAvailable.value = data.books?.length || 0;
-            console.log('books: ', data);
-        } else {
-            const data = await response.json();
-            error.value = data['non_field_errors'];
-        }
+        const data = response;
+        books.value = data.books;
+        user.value = data.user;
+        booksAvailable.value = data.books?.length || 0;
+        console.log('books: ', data);
+   
     } catch (err) {
         error.value = `Error occured: ${err}`;
     } finally {

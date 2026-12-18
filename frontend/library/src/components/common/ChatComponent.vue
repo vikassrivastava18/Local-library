@@ -27,10 +27,10 @@
 </template>
 
 <script setup>
-import { backendUrl } from '@/config';
+import { apiRequest } from '@/api';
 import { ref } from 'vue';
 
-const url = backendUrl + 'ai/chat';
+const url = 'ai/chat';
 const query = ref('');
 const disableChatBtn = ref(false);
 const loading = ref(false);
@@ -50,33 +50,28 @@ async function submitForm() {
   const threadId = localStorage.getItem("threadId")
   const interrupt = localStorage.getItem("interrupt")
   try {
-    const response = await fetch(url, {
+    const response = await apiRequest(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'token ' + localStorage.getItem('auth_token')
-      },
-      body: JSON.stringify({ query: query.value, "thread_id": threadId, "interrupt":  interrupt})
+      body: JSON.stringify({ query: query.value, 
+        "thread_id": threadId,
+        "interrupt":  interrupt})
     })
-    if (response.ok) {
-      const data = await response.json();
-      if (data.interrupt === "") {
-        const resultText = data.result;
-        queryResults.value = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + queryResults.value;
-      } else {
-        const resultText = data.interrupt;
-        queryResults.value = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + queryResults.value;
-      }
-      
-      localStorage.setItem("threadId", data.thread_id)
-      if (data.interrupt) localStorage.setItem("interrupt", true) 
-      else localStorage.setItem("interrupt", false) 
-      query.value = '';
 
+    const data = response;
+    console.log("Chat Response: ", data)
+    if (data.interrupt === "") {
+      const resultText = data.result;
+      queryResults.value = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + queryResults.value;
     } else {
-      const data = await response.json()
-      this.error = data['error']
+      const resultText = data.interrupt;
+      queryResults.value = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + queryResults.value;
     }
+    
+    localStorage.setItem("threadId", data.thread_id)
+    if (data.interrupt) localStorage.setItem("interrupt", true) 
+    else localStorage.setItem("interrupt", false) 
+    query.value = '';
+
   } catch (err) {
     this.error = 'Network error. Please try again.'
   } finally {

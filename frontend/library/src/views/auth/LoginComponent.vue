@@ -17,9 +17,9 @@
 </template>
 
 <script setup>
+import { apiRequest } from '@/api'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { backendUrl } from '../../config'
 
 const form = ref({
   username:'',
@@ -29,26 +29,20 @@ const router = useRouter()
 const error = ref('')
 
 const login = async ()=> {
-      try {
-        const url = backendUrl + 'auth/login/'
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form.value)
-        })
-        if (response.ok) {
-          const data =await response.json();
-          const token = data.token
-          localStorage.setItem('auth_token', token)
-          router.push({ name: 'Home' })
-        } else {
-          const data = await response.json()
-          error.value = data['non_field_errors']
-        }
-      } catch (err) {
-        error.value = 'Network error. Please try again.'
-      }
+    try {
+      const url = 'auth/login/'
+      const data = await apiRequest(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form.value)
+      })
+      const token = data.token
+      localStorage.setItem('auth_token', token)
+      router.push({ name: 'Home' })
+    } catch (err) {
+      error.value = 'Network error. Please try again.'
     }
+  }
 
 </script>
 
