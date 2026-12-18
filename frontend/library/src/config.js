@@ -1,7 +1,6 @@
 export const backendUrl = 'http://127.0.0.1:8000/api/';
 
 // const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
 export async function apiRequest(endpoint, options = {}) {
     const token = localStorage.getItem('auth_token');
 
@@ -23,10 +22,8 @@ export async function apiRequest(endpoint, options = {}) {
     if (contentType?.includes('application/json')) {
         data = await response.json();
     }
-
     if (!response.ok) {
         throw new Error(data?.error || `Request failed with status ${response.status}`);
     }
-
     return data;
 }

@@ -43,7 +43,7 @@
 
         <!-- Profile and logout -->
         <ul class="navbar-nav mb-2 ms-5 mb-lg-0">
-          <li class="nav-item ms-4 me-0">
+          <li class="nav-item ms-4 me-5">
             <router-link :to="`/profile`" class="nav-link">
               <img src="../../assets/profile_new.png" alt="Profile" class="profile-img" />
             </router-link>

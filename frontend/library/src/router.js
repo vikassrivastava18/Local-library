@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 
 // Import your page components
@@ -9,8 +8,8 @@ const routes = [
     // Router for home page
     { path: '/', name: 'Home', component: HomeComponent, meta: { requiresAuth: true } },
     { path: '/profile', name: 'Profile', component: ProfileComponent, meta: { requiresAuth: true } },
-    // Router for authntication
-    
+
+    // Router for authentication    
     { path: '/auth',
         component: () => import('./views/auth/AuthCommon.vue'),
         children: [
@@ -24,14 +23,13 @@ const routes = [
             }
         ]
     },
+    
     // Router for books
     {path: '/books/:id',
      name: 'BookDetail',
      component: () => import('./views/books/BookDetailComponent.vue'),
      meta: { requiresAuth: true }
-    },
-    // Router for User profile page
-    // { path: '/', name: 'Home', component: HomeComponent, meta: { requiresAuth: true } },
+    }
 ]
 
 const router = createRouter({
@@ -52,6 +50,5 @@ router.beforeEach((to, from, next) => {
         next()
     }
 })
-
 
 export default router

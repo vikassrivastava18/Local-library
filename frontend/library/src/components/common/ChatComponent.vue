@@ -6,7 +6,8 @@
       <i class="fa-solid fa-chalkboard-user"></i>
       <h3>Chat with us
       </h3>
-      <button type="button" class="close mb-4" id="closeChatBtn" aria-label="Close" @click="closeForm()">
+      <button type="button" class="close mb-4" id="closeChatBtn" 
+        aria-label="Close" @click="closeForm()">
         <span aria-hidden="true">&times;</span>
       </button>
       <textarea placeholder="Your query" name="msg" v-model="query" required></textarea>
@@ -18,7 +19,7 @@
       </span>
       </button>
       
-      <div class="container queryResults">
+      <div class="container" v-html="queryResults">
       </div>
 
     </div>
@@ -33,6 +34,7 @@ const url = backendUrl + 'ai/chat';
 const query = ref('');
 const disableChatBtn = ref(false);
 const loading = ref(false);
+const queryResults = ref('')
 
 function openForm() {
   document.getElementById("myForm").style.display = "block";
@@ -43,7 +45,6 @@ function closeForm() {
 }
 
 async function submitForm() {
-  console.log("URL: ", url);
   disableChatBtn.value = true
   loading.value = true
   const threadId = localStorage.getItem("threadId")
@@ -61,10 +62,10 @@ async function submitForm() {
       const data = await response.json();
       if (data.interrupt === "") {
         const resultText = data.result;
-        document.querySelector('.queryResults').innerHTML = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + document.querySelector('.queryResults').innerHTML;
+        queryResults.value = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + queryResults.value;
       } else {
         const resultText = data.interrupt;
-        document.querySelector('.queryResults').innerHTML = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + document.querySelector('.queryResults').innerHTML;
+        queryResults.value = `<p>Question: ${query.value}` + `<p>Answer: ${resultText}</p>` + queryResults.value;
       }
       
       localStorage.setItem("threadId", data.thread_id)
